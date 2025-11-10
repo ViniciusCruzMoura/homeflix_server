@@ -4,7 +4,7 @@ services:
     image: linuxserver/qbittorrent:latest
     restart: unless-stopped
     environment:
-      - TZ=America/Campo_Grande
+      - TZ=America/Sao_Paulo
       - WEBUI_PORT=8080
       - PUID=1000
       - PGID=1000
@@ -18,9 +18,8 @@ services:
     image: ghcr.io/linuxserver/jackett:latest
     restart: unless-stopped
     environment:
-      - TZ=America/Campo_Grande
+      - TZ=America/Sao_Paulo
       - PUID=1000
-      - PGID=1000
     volumes:
       - ./disk/jackett/downloads:/downloads
       - ./disk/jackett/config:/config
@@ -30,7 +29,7 @@ services:
     image: ghcr.io/linuxserver/bazarr:latest
     restart: unless-stopped
     environment:
-      - TZ=America/Campo_Grande
+      - TZ=America/Sao_Paulo
       - PUID=1000
       - PGID=1000
     volumes:
@@ -42,11 +41,13 @@ services:
   jellyseerr:
     image: ghcr.io/fallenbagel/jellyseerr:latest
     restart: unless-stopped
+    depends_on:
+      - qbittorrent
     environment:
-      - TZ=America/Campo_Grande
       - PORT=5055
+      - TZ=America/Sao_Paulo
     volumes:
-      - ./disk/jellyseerr/app/config:/app/config
+      - ./disk/jellyseerr/config:/app/config
     ports:
       - 5055:5055
   prowlarr:
@@ -55,7 +56,7 @@ services:
     depends_on:
       - flaresolverr
     environment:
-      - TZ=America/Campo_Grande
+      - TZ=America/Sao_Paulo
       - PUID=1000
       - PGID=1000
     volumes:
@@ -73,7 +74,7 @@ services:
     image: lscr.io/linuxserver/sabnzbd:latest
     restart: unless-stopped
     environment:
-      - TZ=America/Campo_Grande
+      - TZ=America/Sao_Paulo
       - PUID=1000
       - PGID=1000
     volumes:
@@ -88,7 +89,7 @@ services:
     depends_on:
       - qbittorrent
     environment:
-      - TZ=America/Campo_Grande
+      - TZ=America/Sao_Paulo
       - PUID=1000
       - PGID=1000
     volumes:
@@ -104,7 +105,7 @@ services:
     depends_on:
       - qbittorrent
     environment:
-      - TZ=America/Campo_Grande
+      - TZ=America/Sao_Paulo
       - PUID=1000
       - PGID=1000
     volumes:
@@ -115,11 +116,9 @@ services:
       - '8989:8989'
   jellyfin:
     image: jellyfin/jellyfin
-    restart: unless-stopped
-    user: uid:gid
     ports:
       - 8096:8096/tcp
       - 7359:7359/udp
     volumes:
       - ./disk/jellyfin/config:/config
-      - ./disk/jellyfin/cache:/cache
+      - ./disk/files/Videos:/media
