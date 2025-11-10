@@ -1,0 +1,125 @@
+name: 'media'
+services:
+  qbittorrent:
+    image: linuxserver/qbittorrent:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Campo_Grande
+      - WEBUI_PORT=8080
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./disk/qbittorrent/config:/config
+      - ./disk/files/Downloads/torrents:/downloads
+    ports:
+      - '8080:8080'
+      - '62609:62609'
+  jackett:
+    image: ghcr.io/linuxserver/jackett:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Campo_Grande
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./disk/jackett/downloads:/downloads
+      - ./disk/jackett/config:/config
+    ports:
+      - '9117:9117'
+  bazarr:
+    image: ghcr.io/linuxserver/bazarr:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Campo_Grande
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./disk/files/Videos/radarr:/movies
+      - ./disk/files/Videos/sonarr:/tv
+      - ./disk/bazarr/appdata/config:/config
+    ports:
+      - '6767:6767'
+  jellyseerr:
+    image: ghcr.io/fallenbagel/jellyseerr:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Campo_Grande
+      - PORT=5055
+    volumes:
+      - ./disk/jellyseerr/app/config:/app/config
+    ports:
+      - 5055:5055
+  prowlarr:
+    image: ghcr.io/hotio/prowlarr:latest
+    restart: unless-stopped
+    depends_on:
+      - flaresolverr
+    environment:
+      - TZ=America/Campo_Grande
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./disk/prowlarr/config:/config
+    ports:
+      - '9696:9696'
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    restart: unless-stopped
+    volumes:
+      - ./disk/flaresolverr/config:/config
+    ports:
+      - '8191:8191'
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Campo_Grande
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./disk/files/Downloads/nzbget:/downloads
+      - ./disk/files/Downloads/nzbget/incomplete:/incomplete-downloads
+      - ./disk/nzbget/config:/config
+    ports:
+      - '6789:6789'
+  radarr:
+    image: ghcr.io/linuxserver/radarr:latest
+    restart: unless-stopped
+    depends_on:
+      - qbittorrent
+    environment:
+      - TZ=America/Campo_Grande
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./disk/radarr/appdata/config:/config
+      - ./disk/files/Downloads/torrents:/downloads
+      - ./disk/files/Videos/radarr/movies:/movies
+      - ./disk/files/Videos/radarr/anime:/anime
+    ports:
+      - '7878:7878'
+  sonarr:
+    image: ghcr.io/linuxserver/sonarr:latest
+    restart: unless-stopped
+    depends_on:
+      - qbittorrent
+    environment:
+      - TZ=America/Campo_Grande
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./disk/sonarr/appdata/config:/config
+      - ./disk/files/Videos/sonarr:/tv
+      - ./disk/files/Downloads/torrents:/downloads
+    ports:
+      - '8989:8989'
+  jellyfin:
+    image: jellyfin/jellyfin
+    restart: unless-stopped
+    user: uid:gid
+    ports:
+      - 8096:8096/tcp
+      - 7359:7359/udp
+    volumes:
+      - ./disk/jellyfin/config:/config
+      - ./disk/jellyfin/cache:/cache
